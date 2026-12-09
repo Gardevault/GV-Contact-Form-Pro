@@ -88,6 +88,7 @@
       <select class="type">
         <option value="text"     ${f.type==="text"?"selected":""}>TEXT</option>
         <option value="email"    ${f.type==="email"?"selected":""}>EMAIL</option>
+        <option value="tel"      ${f.type==="tel"?"selected":""}>PHONE</option>
         <option value="textarea" ${f.type==="textarea"?"selected":""}>TEXTAREA</option>
       </select>
       <input class="placeholder" placeholder="Placeholder" value="${esc(f.placeholder ?? "")}">
@@ -213,7 +214,7 @@
     fields = readFields();
     const errors = validateFields(fields);
     if (errors.length > 0) {
-      $msg.html('<span style="color:#f87171">⚠ ' + errors[0] + '</span>');
+      $msg.html('<span style="color:#f87171">⚠ ' + esc(errors[0]) + '</span>');
       setTimeout(() => $msg.html(''), 3000);
       return;
     }
@@ -251,19 +252,27 @@
     $msg.text("");
 
     $.post(gvFormsAdmin.ajaxUrl, payload)
-      .done(() => {
-        $msg.html('<span style="color:#22c55e">✓ Saved successfully</span>');
-        setTimeout(() => $msg.text(""), 2000);
-        dirty = false;
-      })
-      .fail((xhr) => {
-        const errorMsg = xhr?.responseJSON?.data || xhr?.responseText || "Error saving";
-        $msg.html('<span style="color:#f87171">✗ ' + esc(errorMsg) + '</span>');
-      })
-      .always(() => {
-        $(".spinner").removeClass("is-active");
-        $save.removeClass("saving").prop("disabled", false).text("Save fields");
-      });
+  .done(() => {
+    $msg.html('✓ Saved successfully');
+    dirty = false;
+
+    // --- ADD THESE LINES TO RESET THE BUTTON ---
+    $(".spinner").removeClass("is-active");
+    $save.removeClass("saving")
+         .prop("disabled", false)
+         .text("Save changes"); 
+    // -------------------------------------------
+
+    $.post(gvFormsAdmin.ajaxUrl, { action: "gv_preview_reload", nonce: gvFormsAdmin.nonce }, function(html){
+      paintIframe(html);
+    });
+  })
+  .fail(() => {
+    // Also a good idea to reset if it fails so you aren't stuck
+    $(".spinner").removeClass("is-active");
+    $save.prop("disabled", false).text("Save changes");
+    $msg.html('<span style="color:#f87171">⚠ Save failed</span>');
+  });
   });
 
   // ---------- unsaved guard ----------

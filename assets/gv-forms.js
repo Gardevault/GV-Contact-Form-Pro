@@ -1,17 +1,14 @@
 (() => {
   // ---------------- helpers ----------------
-  const pickRecaptchaKey = (form) =>
-    (window.gvForms && gvForms.recaptchaKey) ||
-    form.dataset.recaptchaKey ||
-    '';
+  const pickRecaptchaKey = (form) => form.dataset.recaptchaKey || '';
 
   const setResp = (box, msg, ok = true) => {
     if (!box) return;
     box.textContent = msg || '';
     box.classList.remove('success', 'error');
     if (msg) box.classList.add(ok ? 'success' : 'error');
-    if (msg) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
+
+  }; 
 
   const clearResp = (box) => {
     if (!box) return;
@@ -65,7 +62,7 @@
     if (cached && now - cached.t < 90 * 1000) return cached.token;
 
     try {
-      const token = await grecaptcha.execute(siteKey, { action: 'contact' });
+      const token = await grecaptcha.execute(siteKey, { action: 'submit' });
       tokenCache.set(form, { token, t: now });
       return token;
     } catch {
@@ -95,7 +92,7 @@
   // ---------------- submit ----------------
   document.addEventListener('submit', async (e) => {
     const form = e.target;
-    if (!form.classList || !form.classList.contains('gv-form')) return;
+    if (!form.classList || !form.classList.contains('gv-form') || !form.dataset.ajaxUrl) return;
 
     e.preventDefault();
 
@@ -108,7 +105,7 @@
     toggleBtnLoading(submitBtn, true);
 
     // Honeypot
-    if (form.hp && form.hp.value) {
+    if (form.elements.hp && form.elements.hp.value) {
       setResp(respBox, 'OK', true);
       toggleBtnLoading(submitBtn, false);
       form.dataset.sending = '0';
@@ -134,14 +131,14 @@
     // Send data
     try {
       const fd = new FormData(form);
-      fd.append('action', form.dataset.action || '');
+      if (!fd.get('action')) fd.set('action', form.dataset.action || '');
 
       // lightweight context (only add if not already present in DOM)
       if (!fd.has('_ts')) fd.append('_ts', form.dataset.ts || String(Math.floor(Date.now() / 1000)));
       if (!fd.has('_page')) fd.append('_page', location.href);
       if (!fd.has('_ref')) fd.append('_ref', document.referrer || '');
 
-      const r = await fetch(gvForms.ajaxUrl, {
+      const r = await fetch(form.dataset.ajaxUrl, {
         method: 'POST',
         credentials: 'same-origin',
         body: fd,
@@ -165,7 +162,9 @@
       setResp(respBox, js.data || 'Thank you!', true);
       form.reset();
       tokenCache.delete(form); // refresh next time
-      setTimeout(() => clearResp(respBox), 3000);
+      form.dispatchEvent(new CustomEvent('gv:submitted', { bubbles: true }));
+      // Booking confirmations stay on screen; contact thanks fade after a while.
+      if (!form.classList.contains('gv-booking-form')) setTimeout(() => clearResp(respBox), 6000);
     } catch (err) {
       setResp(respBox, err?.message || 'Network error – try again.', false);
     } finally {

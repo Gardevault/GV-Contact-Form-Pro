@@ -1,28 +1,26 @@
-(function (blocks, element, i18n, components, blockEditor, ServerSideRender) {
+/* GV Forms blocks: both render on the server with the settings from GV Forms. */
+(function (blocks, element, ServerSideRender) {
   const el = element.createElement;
 
-  blocks.registerBlockType('gardevault/contact-form', {
-    title: 'GV Contact Form',
-    description: 'Embed the GV form configured in GV Forms → Builder.',
-    icon: 'feedback',
-    category: 'widgets',
-    supports: { html: false },
+  const block = (name, title, icon, description, shortcode) => {
+    blocks.registerBlockType(name, {
+      title: title,
+      description: description,
+      icon: icon,
+      category: 'widgets',
+      supports: { html: false },
+      edit() {
+        return el('div', { className: 'gv-block-wrap' },
+          el(ServerSideRender, { block: name }),
+          el('p', { className: 'description' }, shortcode + ' also works anywhere.')
+        );
+      },
+      save() { return null; } // Rendered by PHP.
+    });
+  };
 
-    edit() {
-      return el('div', { className: 'gv-block-wrap' },
-        el(ServerSideRender, { block: 'gardevault/contact-form' }),
-        el('p', { className: 'description' }, '[gv_contact_form] also works anywhere.')
-      );
-    },
-
-    save() { return null; } // dynamic PHP render
-  });
-
-})(
-  window.wp.blocks,
-  window.wp.element,
-  window.wp.i18n,
-  window.wp.components,
-  window.wp.blockEditor,
-  window.wp.serverSideRender
-);
+  block('gardevault/contact-form', 'GV Contact Form', 'feedback',
+    'The contact form built in GV Forms → Builder.', '[gv_contact_form]');
+  block('gardevault/booking-form', 'GV Booking Form', 'calendar-alt',
+    'Appointment booking with the hours set in GV Forms → Booking settings.', '[gv_booking_form]');
+})(window.wp.blocks, window.wp.element, window.wp.serverSideRender);
