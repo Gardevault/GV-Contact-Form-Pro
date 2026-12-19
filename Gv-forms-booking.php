@@ -17,12 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 register_activation_hook( __FILE__, function () {
     set_transient( '_gv_forms_activation', 1, 30 );
+    GV_Contact_Form_Pro::add_role();
+} );
+register_deactivation_hook( __FILE__, function () {
+    wp_clear_scheduled_hook( 'gv_forms_mail_check' );
 } );
 
 class GV_Contact_Form_Pro {
 
-    const VERSION     = '2.0.0';
+    const VERSION     = '2.1.0';
     const CPT         = 'gv_message';
+    const CAP         = 'gv_manage_bookings'; // Bookings, the booking calendar and messages.
+    const ROLE        = 'gv_booking_manager';
     const NONCE_KEY   = 'gv_forms';
     const ACTION      = 'gv_submit_contact';
     const OPT_KEY     = 'gv_forms_opts';
@@ -62,6 +68,9 @@ class GV_Contact_Form_Pro {
         add_action( 'wp_ajax_' . self::ACTION,        array( $this, 'handle' ) );
         add_action( 'wp_ajax_nopriv_' . self::ACTION, array( $this, 'handle' ) );
         add_action( 'template_redirect',    array( $this, 'handle_preview_request' ) );
+        add_action( 'init',                 array( __CLASS__, 'add_role' ) );
+        add_filter( 'user_has_cap',         array( $this, 'admins_manage_bookings' ) );
+        add_filter( 'login_redirect',       array( $this, 'manager_login_redirect' ), 10, 3 );
 
         if ( is_admin() ) {
             add_action( 'admin_post_' . self::CSV_ACTION, array( $this, 'export_csv' ) );
@@ -77,8 +86,33 @@ class GV_Contact_Form_Pro {
      * Storage: messages and bookings are private posts only admins can see.
      * ------------------------------------------------------------------- */
 
+    /* ---------------------------------------------------------------------
+     * The Booking manager role: bookings, the calendar and messages, and
+     * nothing else in wp-admin. Administrators can always do the same.
+     * ------------------------------------------------------------------- */
+
+    public static function add_role() {
+        if ( ! get_role( self::ROLE ) ) {
+            add_role( self::ROLE, __( 'Booking manager', 'gv-forms' ), array( 'read' => true, self::CAP => true ) );
+        }
+    }
+
+    public function admins_manage_bookings( $allcaps ) {
+        if ( ! empty( $allcaps['manage_options'] ) ) $allcaps[ self::CAP ] = true;
+        return $allcaps;
+    }
+
+    /** Booking managers start on the calendar instead of an empty dashboard. */
+    public function manager_login_redirect( $to, $requested, $user ) {
+        if ( $user instanceof WP_User && $user->has_cap( self::CAP ) && ! $user->has_cap( 'manage_options' )
+            && ( $requested === '' || $requested === admin_url() || $to === admin_url() ) ) {
+            return admin_url( 'admin.php?page=gv-booking-calendar' );
+        }
+        return $to;
+    }
+
     public function register_cpt() {
-        $cap = apply_filters( 'gv_forms_capability', 'manage_options' );
+        $cap = apply_filters( 'gv_forms_capability', self::CAP );
         register_post_type( self::CPT, array(
             'labels'          => array(
                 'name'          => __( 'Messages', 'gv-forms' ),
@@ -94,7 +128,7 @@ class GV_Contact_Form_Pro {
             'show_in_rest'    => false,
             'supports'        => array( 'title' ),
             'map_meta_cap'    => false,
-            // Personal data: only administrators (not editors or authors) can read it.
+            // Personal data: only administrators and booking managers (not editors or authors) can read it.
             'capabilities'    => array(
                 'edit_post'              => $cap,
                 'read_post'              => $cap,
@@ -476,7 +510,9 @@ class GV_Contact_Form_Pro {
             add_filter( 'wp_mail_from', array( $this, 'filter_mail_from' ) );
             add_filter( 'wp_mail_from_name', array( $this, 'filter_mail_from_name' ) );
         }
+        GV_Forms_Mail::$ours++; // Lets Microsoft 365 sending take this email even when it handles only the plugin's own.
         $sent = wp_mail( $to, wp_specialchars_decode( $subject, ENT_QUOTES ), $body, $headers, $attachments );
+        GV_Forms_Mail::$ours--;
         if ( $use_from ) {
             remove_filter( 'wp_mail_from', array( $this, 'filter_mail_from' ) );
             remove_filter( 'wp_mail_from_name', array( $this, 'filter_mail_from_name' ) );
@@ -502,7 +538,7 @@ class GV_Contact_Form_Pro {
     }
 
     public function export_csv() {
-        if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( self::CSV_ACTION ) ) wp_die( 'Denied' );
+        if ( ! current_user_can( self::CAP ) || ! check_admin_referer( self::CSV_ACTION ) ) wp_die( 'Denied' );
         $delim  = ( $this->opt( 'csv_delim' ) === ';' ) ? ';' : ',';
         $fields = class_exists( 'GV_Contact_Form_Admin' ) ? ( new GV_Contact_Form_Admin() )->get_fields() : array();
 
@@ -538,6 +574,8 @@ class GV_Contact_Form_Pro {
 
 require_once plugin_dir_path( __FILE__ ) . 'gv-forms-admin.php';
 require_once plugin_dir_path( __FILE__ ) . 'gv-forms-booking-engine.php';
+require_once plugin_dir_path( __FILE__ ) . 'gv-forms-mail.php';
 new GV_Contact_Form_Pro();
 new GV_Forms_Booking();
+new GV_Forms_Mail();
 if ( is_admin() ) new GV_Contact_Form_Admin();

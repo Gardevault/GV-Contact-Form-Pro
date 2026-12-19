@@ -76,7 +76,8 @@ class GV_Contact_Form_Admin {
      * 1. MENU & SETTINGS
      * --------------------------------------------------------- */
     public function menu() {
-        add_menu_page('GV Forms', 'GV Forms', 'manage_options', 'gvforms', [ $this, 'page_builder' ], 'dashicons-feedback', 57);
+        // Booking managers need the menu itself for Messages; the Builder page below stays administrator-only.
+        add_menu_page('GV Forms', 'GV Forms', GV_Contact_Form_Pro::CAP, 'gvforms', [ $this, 'page_builder' ], 'dashicons-feedback', 57);
         add_submenu_page('gvforms', 'Builder', 'Builder', 'manage_options', 'gvforms', [ $this, 'page_builder' ]);
         add_submenu_page('gvforms', 'Settings', 'Settings', 'manage_options', 'gv-contact-settings', [ $this, 'page_settings' ]);
     }
@@ -113,12 +114,13 @@ class GV_Contact_Form_Admin {
     public function menu_reorder() {
         global $submenu;
         if ( empty( $submenu['gvforms'] ) ) return;
-        $builder = []; $others = [];
-        foreach ( $submenu['gvforms'] as $item ) {
-            if ( isset( $item[2] ) && $item[2] === 'gvforms' ) { $builder[] = $item; } 
-            else { $others[] = $item; }
-        }
-        if ( $builder ) { $submenu['gvforms'] = array_merge( $builder, $others ); }
+        // Builder first; then the booking pages, so a booking manager (who cannot open the builder) lands on the calendar.
+        $order = [ 'gvforms', 'gv-booking-calendar', 'gv-bookings', 'edit.php?post_type=gv_message', 'gv-booking-settings', 'gv-contact-settings', 'gv-forms-email' ];
+        $rank  = function ( $item ) use ( $order ) { $i = array_search( $item[2] ?? '', $order, true ); return $i === false ? count( $order ) : $i; };
+        $items = array_values( $submenu['gvforms'] );
+        $keys  = array_keys( $items );
+        usort( $keys, function ( $a, $b ) use ( $items, $rank ) { return ( $rank( $items[ $a ] ) <=> $rank( $items[ $b ] ) ) ?: $a <=> $b; } );
+        $submenu['gvforms'] = array_map( function ( $k ) use ( $items ) { return $items[ $k ]; }, $keys );
     }
 
     public function register_settings() {

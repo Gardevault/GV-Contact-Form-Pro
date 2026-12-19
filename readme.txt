@@ -5,7 +5,7 @@ Tags: contact form, booking, appointments, recaptcha, gdpr
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,12 @@ Yes. You can enable or disable the consent checkbox and customize the text.
 4. CSV export
 
 == Changelog ==
+
+= 2.1.0 =
+* New: Booking calendar (GV Forms → Calendar): a week view of free, booked and blocked times. Click a free time to block it, click again to free it; close or reopen a whole day
+* New: Booking manager role: sees the calendar, bookings, messages and booking settings, and nothing else in wp-admin. Booking managers start on the calendar after login
+* Blocked times are never offered to customers, and a booking for a blocked time is refused
+* New: Email sending through Microsoft 365 (GV Forms → Email): app sign-in to Microsoft Graph (client credentials) instead of SMTP passwords, which Microsoft 365 is switching off. All site email or only form and booking email; Cc, Bcc, Reply-To, HTML and attachments (calendar invites included); the secret is stored encrypted or set in wp-config.php; test button, status, clear error messages, and reminders before the secret expires
 
 = 2.0.0 =
 * New: booking form with opening hours, capacity, approvals, .ics invites and customer cancel links
