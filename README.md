@@ -18,6 +18,9 @@ Version 2.0 adds a booking form, works under a strict Content Security Policy, a
 - **Rules:** opening hours per weekday, slot length, people per slot, notice period, booking window and closed dates (GV Forms → Booking settings).
 - **No double bookings:** each slot is locked while a booking is saved.
 - **Emails:** confirmation with a calendar invite (.ics) and a cancel link; optional approval from GV Forms → Bookings.
+- **Calendar (2.1):** GV Forms → Calendar shows each week's free, booked and blocked times. Click a free time to block it, click again to free it; close or reopen a whole day.
+- **Microsoft 365 email (2.1):** GV Forms → Email sends the site's email through Microsoft Graph with an app sign-in (client credentials), from one real mailbox. Works with Cc, Bcc, Reply-To, HTML and attachments. The secret is stored encrypted (or set with `GV_FORMS_GRAPH_TENANT_ID`, `GV_FORMS_GRAPH_CLIENT_ID`, `GV_FORMS_GRAPH_CLIENT_SECRET`, `GV_FORMS_GRAPH_SENDER` in wp-config.php); the admin is emailed 30, 14, 7 and 1 days before it expires.
+- **Booking manager role (2.1):** for staff who handle bookings. They see the calendar, bookings, messages and booking settings, and nothing else in wp-admin.
 
 ### 🧩 Form Building
 - **Visual Form Builder:** Add, remove, and reorder fields with an intuitive interface.  
@@ -49,7 +52,8 @@ Version 2.0 adds a booking form, works under a strict Content Security Policy, a
   - `[gv_contact_form]` – contact form  
   - `[gv_booking_form]` – booking form  
 - Blocks: `gardevault/contact-form`, `gardevault/booking-form` (editor script `gv-forms-blocks`)  
-- AJAX actions: `gv_submit_contact`, `gv_submit_booking`, `gv_booking_slots`  
+- AJAX actions: `gv_submit_contact`, `gv_submit_booking`, `gv_booking_slots`, `gv_booking_block` (admin)
+- Capability `gv_manage_bookings` (role `gv_booking_manager`; administrators always have it). Blocked times: option `gv_forms_booking_blocks`  
 - CSV action: `gv_forms_export`  
 - Filters: `gv_forms_client_ip` (proxy IP), `gv_forms_capability` (who can read messages), `gv_forms_mail_domain`
 

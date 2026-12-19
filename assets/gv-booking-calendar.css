@@ -1,0 +1,55 @@
+/* GV Forms — booking calendar (wp-admin). */
+.gv-cal { --gv-free: #e7f6ee; --gv-free-line: #1e8e5a; --gv-block: #f0f0f1; --gv-block-line: #50575e; --gv-booked: #e5effa; --gv-booked-line: #2271b1; --gv-pending: #fcf3e3; --gv-pending-line: #b26200; }
+
+.gv-cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 16px 0 8px; }
+.gv-cal-title { margin: 0; font-size: 1.5em; flex: 1 1 auto; }
+.gv-cal-nav, .gv-cal-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gv-cal-help { margin: 4px 0 10px; max-width: 70em; color: #3c434a; }
+
+.gv-cal-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 16px; padding: 0; list-style: none; align-items: center; }
+.gv-cal-legend li { display: flex; align-items: center; gap: 6px; margin: 0; }
+.gv-cal-key { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border-left: 4px solid; box-sizing: border-box; }
+.gv-cal-count { margin-left: auto !important; }
+
+.gv-cal-week { display: grid; gap: 10px; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 1400px) { .gv-cal-week { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@media (max-width: 600px) { .gv-cal-week { grid-template-columns: 1fr; } }
+
+.gv-cal-day { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 10px; min-width: 0; scroll-margin-top: 50px; }
+.gv-cal-day.is-today { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.gv-cal-day.is-closed { background: #f6f7f7; }
+.gv-cal-dayhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.gv-cal-dayhead h3 { margin: 0; font-size: 14px; }
+.gv-cal-dayhead h3 span { text-transform: uppercase; color: #646970; font-size: 12px; margin-right: 2px; }
+.gv-cal-dayhead em { font-style: normal; font-size: 11px; font-weight: 600; color: #fff; background: #2271b1; border-radius: 10px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
+.gv-cal-dayhead form { margin: 0; }
+.gv-cal-note { margin: 0; width: 100%; color: #646970; font-style: italic; }
+
+.gv-cal-slots { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.gv-cal-slots li { margin: 0; }
+.gv-cal-toggle { margin: 0; }
+.gv-cal-slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; width: 100%; min-height: 38px; box-sizing: border-box; padding: 6px 10px; border: 1px solid transparent; border-left-width: 4px; border-radius: 6px; font: inherit; text-align: left; color: #1d2327; }
+button.gv-cal-slot { cursor: pointer; transition: filter .15s ease, box-shadow .15s ease; }
+button.gv-cal-slot:hover { filter: brightness(.96); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+button.gv-cal-slot:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+button.gv-cal-slot[aria-busy="true"] { opacity: .55; cursor: progress; }
+.gv-cal-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gv-cal-state { font-size: 12px; }
+.gv-cal-hint { width: 100%; font-size: 11px; color: #646970; }
+
+.gv-cal-slot.is-free, .gv-cal-key.is-free { background: var(--gv-free); border-color: var(--gv-free-line); }
+.gv-cal-slot.is-free .gv-cal-state { color: #0e6b40; }
+.gv-cal-slot.is-blocked, .gv-cal-key.is-blocked { background: repeating-linear-gradient(135deg, var(--gv-block), var(--gv-block) 6px, #e2e3e4 6px, #e2e3e4 12px); border-color: var(--gv-block-line); }
+.gv-cal-slot.is-blocked .gv-cal-time { text-decoration: line-through; }
+.gv-cal-slot.is-booked, .gv-cal-key.is-booked { background: var(--gv-booked); border-color: var(--gv-booked-line); }
+.gv-cal-slot.is-pending, .gv-cal-key.is-pending { background: var(--gv-pending); border-color: var(--gv-pending-line); }
+.gv-cal-slot.is-past, .gv-cal-key.is-past { background: #f6f7f7; border-color: #c3c4c7; color: #8c8f94; }
+
+.gv-cal-person { display: block; margin: 3px 0 2px 14px; font-weight: 600; overflow-wrap: anywhere; }
+.gv-cal-person::before { content: "\2192\00a0"; color: #8c8f94; font-weight: 400; }
+.gv-cal-person.is-pending { color: var(--gv-pending-line); }
+
+@media (max-width: 782px) {
+  .gv-cal-slot { min-height: 44px; font-size: 15px; }
+  .gv-cal-count { margin-left: 0 !important; width: 100%; }
+}
